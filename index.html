@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vatreni Selekta Tacticos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;image-rendering:pixelated;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#2a2a4a;font-family:'Press Start 2P',monospace;overflow:hidden}
+.layout{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto}
+.pitch-panel{flex-shrink:0;background:#6b6bcd;padding:8px 8px 0;border-left:4px solid #000;border-right:4px solid #000;border-top:4px solid #000;outline:3px solid #9898e8;outline-offset:-3px}
+.shell-top{background:#4a4aaa;border:2px solid #000;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.shell-title{font-size:6px;color:#d0d0ff;letter-spacing:0.06em}
+.shell-sub{font-size:5px;color:#9898cc}
+.screen-bezel{background:#1a0a2e;border:3px solid #000;border-top:5px solid #2a1a4e;border-bottom:5px solid #0a0018;padding:6px;position:relative}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.18) 3px,rgba(0,0,0,0.18) 4px);pointer-events:none;z-index:20}
+.hud{display:flex;justify-content:space-between;margin-bottom:3px}
+.hud-l{font-size:7px;color:#f8d838}
+.hud-r{font-size:7px;color:#58f898}
+.tactic-hero{font-size:clamp(10px,3.5vw,16px);color:#f8f8f8;text-align:center;margin-bottom:1px;text-shadow:2px 2px 0 #7038e8;min-height:18px}
+.tactic-sub{font-size:5px;color:#9878c8;text-align:center;margin-bottom:4px;min-height:8px}
+canvas#pitch{display:block;width:100%;border:2px solid #000}
+.controls-panel{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#6b6bcd;border-left:4px solid #000;border-right:4px solid #000;border-bottom:4px solid #000;outline:3px solid #9898e8;outline-offset:-3px;padding:8px}
+.ci{background:#0a0018;padding:8px}
+.sh{display:flex;align-items:center;gap:5px;margin-bottom:5px;margin-top:10px}
+.sh:first-child{margin-top:0}
+.sa{color:#f8d838;font-size:7px}
+.st{font-size:6px;color:#f8f8f8;letter-spacing:0.08em}
+.br{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px}
+.fbtn{font-family:'Press Start 2P',monospace;font-size:6px;padding:8px 7px;border:2px solid #3838b8;background:#101080;color:#a8a8f8;cursor:pointer;min-width:44px;touch-action:manipulation}
+.fbtn.active{background:#f8d838;color:#000;border-color:#c8a800}
+.pbtn{font-family:'Press Start 2P',monospace;font-size:5px;padding:8px 6px;border:2px solid #682888;background:#280848;color:#c878f8;cursor:pointer;min-width:44px;touch-action:manipulation}
+.pbtn.active{background:#e838a8;color:#fff;border-color:#f878d8}
+.nr{display:flex;gap:4px;margin-bottom:4px}
+.ni{font-family:'Press Start 2P',monospace;font-size:6px;background:#0a0018;border:2px solid #3838b8;color:#f8f8f8;padding:8px 6px;flex:1;outline:none;min-width:0;border-radius:0;-webkit-appearance:none}
+.ni::placeholder{color:#3838b8}
+.ni:focus{border-color:#f8d838}
+.nsb{font-family:'Press Start 2P',monospace;font-size:5px;padding:8px;border:2px solid #f8d838;background:#0a0018;color:#f8d838;cursor:pointer;touch-action:manipulation}
+.sls{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+.slr{display:grid;grid-template-columns:68px 1fr;gap:8px;align-items:center}
+.sll{font-size:5px;color:#f8d838;line-height:1.8}
+.sli{display:flex;flex-direction:column;gap:3px}
+input[type=range]{width:100%;height:10px;-webkit-appearance:none;appearance:none;background:#0a0018;border:2px solid #3838b8;border-radius:0;outline:none;cursor:pointer;touch-action:pan-x}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;background:#e838a8;border:2px solid #fff;border-radius:0;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:22px;background:#e838a8;border:2px solid #fff;border-radius:0;cursor:pointer}
+.se{display:flex;justify-content:space-between;font-size:4px;color:#585898}
+.pr{display:flex;gap:4px;margin-bottom:4px}
+.phbtn{flex:1;font-family:'Press Start 2P',monospace;font-size:6px;padding:10px 4px;border:2px solid #3838b8;background:#0a0018;color:#a8a8f8;cursor:pointer;touch-action:manipulation}
+.phbtn.active{background:#28b828;color:#000;border-color:#58f858}
+.srw{display:flex;gap:4px;margin-bottom:4px}
+.shbtn{flex:1;font-family:'Press Start 2P',monospace;font-size:5px;padding:10px 4px;border:2px solid #3cbcfc;background:#0a0018;color:#3cbcfc;cursor:pointer;touch-action:manipulation;text-align:center}
+.bbx{background:#100020;border:3px solid #f8d838;padding:8px}
+.bbi{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.bbt{font-size:6px;color:#f8d838;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bba{font-size:5px;color:#c878f8;margin-bottom:6px}
+.bbc{display:flex;gap:5px}
+.bbb{font-family:'Press Start 2P',monospace;font-size:7px;padding:8px 10px;border:2px solid #f8d838;background:#0a0018;color:#f8d838;cursor:pointer;min-width:44px;text-align:center;touch-action:manipulation}
+.bbb.active{background:#f84848;color:#fff;border-color:#f84848}
+.viz{display:grid;grid-template-columns:repeat(22,1fr);gap:1px;height:28px;align-items:end;background:#000;border:2px solid #1a0040;padding:2px;margin-bottom:6px}
+.vb{background:#e838a8;min-height:2px}
+.bbs{font-size:5px;color:#585898;text-align:center}
+.spd{display:flex;justify-content:space-between;align-items:center;padding:10px 4px 4px;margin-top:6px}
+.dp{display:grid;grid-template-columns:repeat(3,18px);grid-template-rows:repeat(3,18px);gap:1px}
+.dpb{background:#3a3a6a;border:1px solid #000;font-size:7px;color:#fff;display:flex;align-items:center;justify-content:center}
+.dpb.bl{background:transparent;border-color:transparent}
+.dpb.ct{background:#2a2a5a}
+.mb{display:flex;gap:5px}
+.smb{font-family:'Press Start 2P',monospace;font-size:5px;padding:5px 7px;border:2px solid #000;background:#3a3a6a;color:#d0d0ff;border-radius:3px;cursor:pointer}
+.abxy{display:flex;gap:3px;align-items:center}
+.ab{width:18px;height:18px;border-radius:50%;border:2px solid #000;font-size:5px;color:#000;display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-weight:bold}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0a0018;border:3px solid #f8d838;color:#f8d838;font-family:'Press Start 2P',monospace;font-size:7px;padding:14px 18px;z-index:9999;display:none;text-align:center;pointer-events:none;white-space:pre-line;line-height:2}
+.blink{animation:bl 0.8s step-end infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0}}
+#sc-iframe{position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;border:none}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="pitch-panel">
+    <div class="shell-top">
+      <span class="shell-title">VATRENI SELEKTA TACTICOS</span>
+      <span class="shell-sub">16-BIT</span>
+    </div>
+    <div class="screen-bezel">
+      <div class="scan"></div>
+      <div class="hud">
+        <span class="hud-l" id="hud-f">4-2-3-1</span>
+        <span class="hud-r" id="hud-p">ATK ▶</span>
+      </div>
+      <div class="tactic-hero" id="hero">HIGH PRESS</div>
+      <div class="tactic-sub" id="sub">aggressive · high line · win the ball back</div>
+      <canvas id="pitch" width="400" height="340"></canvas>
+    </div>
+  </div>
+
+  <div class="controls-panel">
+    <div class="ci">
+      <div class="sh"><span class="sa">▶</span><span class="st">FORMATION</span></div>
+      <div class="br" id="frow">
+        <button class="fbtn active" data-f="4231">4-2-3-1</button>
+        <button class="fbtn" data-f="433">4-3-3</button>
+        <button class="fbtn" data-f="352">3-5-2</button>
+        <button class="fbtn" data-f="442">4-4-2</button>
+        <button class="fbtn" data-f="532">5-3-2</button>
+        <button class="fbtn" data-f="4141">4-1-4-1</button>
+      </div>
+
+      <div class="sh"><span class="sa">▶</span><span class="st">TACTIC PRESET</span></div>
+      <div class="br" id="trow">
+        <button class="pbtn active" data-t="0">HI PRESS</button>
+        <button class="pbtn" data-t="1">TIKI-TAKA</button>
+        <button class="pbtn" data-t="2">GEGENPRESS</button>
+        <button class="pbtn" data-t="3">LOW BLOCK</button>
+        <button class="pbtn" data-t="4">COUNTER</button>
+        <button class="pbtn" data-t="5">CATENACCIO</button>
+      </div>
+
+      <div class="sh"><span class="sa">▶</span><span class="st">NAME YOUR TACTIC</span></div>
+      <div class="nr">
+        <input class="ni" id="nmin" type="text" maxlength="16" placeholder="THE ANTE SPECIAL">
+        <button class="nsb" id="nsbtn">SET ▶</button>
+      </div>
+
+      <div class="sh"><span class="sa">▶</span><span class="st">SLIDERS</span></div>
+      <div class="sls">
+        <div class="slr"><span class="sll">PRESS LINE</span><div class="sli"><input type="range" min="1" max="10" value="8" step="1" id="sl-press"><div class="se"><span>LOW BLOCK</span><span>HIGH PRESS</span></div></div></div>
+        <div class="slr"><span class="sll">DEF LINE</span><div class="sli"><input type="range" min="1" max="10" value="7" step="1" id="sl-def"><div class="se"><span>DEEP</span><span>HIGH</span></div></div></div>
+        <div class="slr"><span class="sll">WIDTH</span><div class="sli"><input type="range" min="1" max="10" value="5" step="1" id="sl-width"><div class="se"><span>NARROW</span><span>WIDE</span></div></div></div>
+        <div class="slr"><span class="sll">TEMPO</span><div class="sli"><input type="range" min="1" max="10" value="7" step="1" id="sl-tempo"><div class="se"><span>SLOW BUILD</span><span>DIRECT</span></div></div></div>
+        <div class="slr"><span class="sll">MENTALITY</span><div class="sli"><input type="range" min="1" max="10" value="8" step="1" id="sl-mental"><div class="se"><span>PARK BUS</span><span>ALL OUT</span></div></div></div>
+      </div>
+
+      <div class="sh"><span class="sa">▶</span><span class="st">PHASE</span></div>
+      <div class="pr">
+        <button class="phbtn active" id="ph-att">IN POSSESSION</button>
+        <button class="phbtn" id="ph-def">OUT OF POSS.</button>
+      </div>
+
+      <div class="sh"><span class="sa">▶</span><span class="st">SHARE</span></div>
+      <div class="srw">
+        <button class="shbtn" id="share-btn">⬡ COPY LINK</button>
+        <button class="shbtn" id="ss-btn">⬡ SCREENSHOT TIP</button>
+      </div>
+
+      <div class="sh"><span class="sa">▶</span><span class="st">GINGA FC RADIO</span></div>
+      <div class="bbx">
+        <div class="bbi">
+          <canvas id="bb-art" width="52" height="52" style="flex-shrink:0"></canvas>
+          <div style="flex:1;min-width:0">
+            <div class="bbt" id="bb-t">MAGALENHA</div>
+            <div class="bba" id="bb-a">SERGIO MENDES</div>
+            <div class="bbc">
+              <button class="bbb" id="bb-prev">◀◀</button>
+              <button class="bbb" id="bb-play">▶</button>
+              <button class="bbb" id="bb-next">▶▶</button>
+            </div>
+          </div>
+        </div>
+        <div class="viz" id="viz"></div>
+        <div class="bbs" id="bb-s"><span class="blink">♪</span> GINGA FC RADIO</div>
+      </div>
+
+      <div class="spd">
+        <div class="dp">
+          <div class="dpb bl"></div><div class="dpb">▲</div><div class="dpb bl"></div>
+          <div class="dpb">◀</div><div class="dpb ct"></div><div class="dpb">▶</div>
+          <div class="dpb bl"></div><div class="dpb">▼</div><div class="dpb bl"></div>
+        </div>
+        <div class="mb"><button class="smb">SELECT</button><button class="smb">START</button></div>
+        <div class="abxy">
+          <div style="display:flex;flex-direction:column;gap:3px;align-items:center">
+            <div class="ab" style="background:#f8d838;margin-left:18px">X</div>
+            <div style="display:flex;gap:3px">
+              <div class="ab" style="background:#2898f8">Y</div>
+              <div class="ab" style="background:#f84848">B</div>
+            </div>
+          </div>
+          <div class="ab" style="background:#28c828;align-self:center;margin-top:20px">A</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<iframe id="sc-iframe"
+  src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/1596178095&auto_play=false&hide_related=true&show_comments=false&show_user=false"
+  allow="autoplay"></iframe>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PW=400,PH=340;
+const pc=document.getElementById('pitch');
+const ctx=pc.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+
+let S={f:'4231',ti:0,phase:'att',press:8,def:7,width:5,tempo:7,mental:8,name:null};
+
+// BASE positions use index tags to distinguish 3-CB formations.
+// CBL=left CB, CBC=centre CB, CBR=right CB for 3-back systems.
+const BASE={
+  '4231':[[200,318,'GK'],[55,262,'LB'],[130,252,'CBL'],[270,252,'CBR'],[345,262,'RB'],[148,195,'DM'],[252,195,'DM'],[68,135,'LW'],[200,125,'AM'],[332,135,'RW'],[200,58,'ST']],
+  '433': [[200,318,'GK'],[55,262,'LB'],[130,248,'CBL'],[270,248,'CBR'],[345,262,'RB'],[200,192,'CM'],[112,178,'LCM'],[288,178,'RCM'],[65,105,'LW'],[200,72,'ST'],[335,105,'RW']],
+  '352': [[200,318,'GK'],[100,255,'CBL'],[200,252,'CBC'],[300,255,'CBR'],[42,185,'LWB'],[128,172,'CM'],[200,160,'CM'],[272,172,'CM'],[358,185,'RWB'],[142,72,'ST'],[258,72,'ST']],
+  '442': [[200,318,'GK'],[55,262,'LB'],[130,252,'CBL'],[270,252,'CBR'],[345,262,'RB'],[80,188,'LM'],[158,198,'CM'],[242,198,'CM'],[320,188,'RM'],[138,78,'ST'],[262,78,'ST']],
+  '532': [[200,318,'GK'],[38,260,'LWB'],[108,248,'CBL'],[200,245,'CBC'],[292,248,'CBR'],[362,260,'RWB'],[128,178,'CM'],[200,165,'CM'],[272,178,'CM'],[142,72,'ST'],[258,72,'ST']],
+  '4141':[[200,318,'GK'],[55,262,'LB'],[130,248,'CBL'],[270,248,'CBR'],[345,262,'RB'],[200,212,'DM'],[68,152,'LM'],[150,142,'CM'],[250,142,'CM'],[332,152,'RM'],[200,62,'ST']]
+};
+
+// Map display labels (CBL/CBR/CBC all show as CB on pitch)
+const DISPLAY_LABEL={CBL:'CB',CBR:'CB',CBC:'CB'};
+function dispLabel(lb){return DISPLAY_LABEL[lb]||lb;}
+
+function computePos(){
+  const base=BASE[S.f],cx=PW/2;
+  const ws=0.62+((S.width-1)/9)*0.68;
+  const pm=S.phase==='att'?1.1:0.86;
+  const py=S.phase==='att'?-12:16;
+  const ps=((S.press-1)/9)*24;
+  const dlY=PH*0.54+((10-S.def)/9)*(PH*0.30);
+
+  // For 3-CB formations, compute evenly spaced x positions
+  const is3CB=S.f==='352'||S.f==='532';
+  // Spread for 3 CBs: left, centre, right across available pitch width
+  const cbSpread=ws*pm;
+  const cb3L=Math.round(cx-80*cbSpread);
+  const cb3C=cx;
+  const cb3R=Math.round(cx+80*cbSpread);
+
+  return base.map(([bx,by,lb])=>{
+    const isGK=lb==='GK';
+    const isLB=lb==='LB',isRB=lb==='RB';
+    const isCBL=lb==='CBL',isCBR=lb==='CBR',isCBC=lb==='CBC';
+    const isWB=lb==='LWB'||lb==='RWB';
+    const isBack=isLB||isRB||isCBL||isCBR||isCBC||isWB;
+    const isM=['DM','CM','LCM','RCM','LM','RM'].includes(lb);
+    const isA=['LW','RW','AM','ST'].includes(lb);
+
+    let dx=(bx-cx)*ws*pm;
+    if((lb==='LW'||lb==='RW')&&S.phase==='att')dx*=1.12;
+    let nx=Math.max(22,Math.min(PW-22,Math.round(cx+dx)));
+    let ny=by;
+
+    if(isGK){
+      ny=PH-18+(S.phase==='def'?5:0);
+    } else if(isBack){
+      ny=Math.round(dlY+py);
+      if(is3CB){
+        // 3-CB: distribute CBL, CBC, CBR evenly, don't use generic width scaler
+        if(isCBL) nx=Math.max(28,Math.min(PW-28,cb3L));
+        else if(isCBC) nx=cx;
+        else if(isCBR) nx=Math.max(28,Math.min(PW-28,cb3R));
+        else if(isWB){
+          // Wing-backs pushed to edges
+          const wbSpread=ws*pm*1.15;
+          nx=lb==='LWB'?Math.max(22,Math.round(cx-130*wbSpread)):Math.min(PW-22,Math.round(cx+130*wbSpread));
+          ny=Math.round(dlY+py-10); // slightly higher than CBs
+        }
+      } else {
+        // 4-back: two CBs spread around centre, fullbacks at edges
+        if(isCBL) nx=Math.max(28,Math.round(cx-42*ws*pm));
+        else if(isCBR) nx=Math.min(PW-28,Math.round(cx+42*ws*pm));
+        // LB/RB use normal dx from base already
+      }
+    } else if(isM){
+      ny=Math.round(by-ps*0.32+py*0.52);
+    } else if(isA){
+      ny=Math.round(by-ps*0.72+py*0.32);
+    }
+
+    return[Math.max(22,Math.min(PW-22,nx)),Math.max(26,Math.min(PH-18,ny)),lb];
+  });
+}
+
+let curP=computePos(),tgtP=curP.map(p=>[...p]);
+let aT=1,anim=false,ks=[],kt=0,fc=0;
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){return t<0.5?2*t*t:-1+(4-2*t)*t}
+function trigKick(){ks=tgtP.map((_,i)=>Math.random()<0.6?i:-1).filter(i=>i>=0);kt=20;}
+function refresh(ani){
+  const n=computePos();
+  if(ani){curP=tgtP.map(p=>[...p]);tgtP=n;aT=0;anim=true;trigKick();}
+  else{curP=n.map(p=>[...p]);tgtP=n.map(p=>[...p]);aT=1;anim=false;}
+}
+
+function drawPitch(){
+  ctx.fillStyle='#1a6b1a';ctx.fillRect(0,0,PW,PH);
+  for(let y=0;y<PH;y+=18){ctx.fillStyle=(Math.floor(y/18)%2===0)?'#1e7a1e':'#166616';ctx.fillRect(0,y,PW,18);}
+  for(let y=0;y<PH;y+=4){for(let x=(Math.floor(y/4)%2)*4;x<PW;x+=8){ctx.fillStyle='rgba(0,0,0,0.06)';ctx.fillRect(x,y,3,3);}}
+  const L='#e0e0e0',lw=2,bx=14,by=8,bw=PW-28,bh=PH-16;
+  ctx.fillStyle=L;
+  ctx.fillRect(bx,by,bw,lw);ctx.fillRect(bx,by+bh,bw,lw);ctx.fillRect(bx,by,lw,bh);ctx.fillRect(bx+bw,by,lw,bh);
+  ctx.fillRect(bx,PH/2-1,bw,lw);
+  const cx=PW/2,cy=PH/2;
+  for(let a=0;a<360;a+=3){const r=a*Math.PI/180;ctx.fillRect(Math.round(cx+38*Math.cos(r))-1,Math.round(cy+38*Math.sin(r))-1,2,2);}
+  ctx.fillRect(cx-2,cy-2,4,4);
+  const pbw=128,pbh=52,pax=(PW-pbw)/2;
+  ctx.fillRect(pax,by,pbw,lw);ctx.fillRect(pax,by+pbh,pbw,lw);ctx.fillRect(pax,by,lw,pbh);ctx.fillRect(pax+pbw,by,lw,pbh);
+  ctx.fillRect(pax,by+bh-pbh,pbw,lw);ctx.fillRect(pax,by+bh,pbw,lw);ctx.fillRect(pax,by+bh-pbh,lw,pbh);ctx.fillRect(pax+pbw,by+bh-pbh,lw,pbh);
+
+  const pressY=Math.round(by+6+(bh-12)*((10-S.press)/9)*0.70);
+  for(let x=bx;x<bx+bw;x+=10){ctx.fillStyle='#f8d838';ctx.fillRect(x,pressY,6,2);}
+  ctx.fillStyle='rgba(0,0,0,0.85)';ctx.fillRect(bx+2,pressY-9,40,9);
+  ctx.fillStyle='#f8d838';ctx.font='5px monospace';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('PRESS',bx+4,pressY-2);
+
+  const defY=Math.round(by+bh*0.28+((10-S.def)/9)*bh*0.44);
+  for(let x=bx;x<bx+bw;x+=10){ctx.fillStyle='#3cbcfc';ctx.fillRect(x,defY,6,2);}
+  ctx.fillStyle='rgba(0,0,0,0.85)';ctx.fillRect(bx+2,defY-9,28,9);
+  ctx.fillStyle='#3cbcfc';ctx.fillText('DEF',bx+4,defY-2);
+}
+
+const SHIRT={GK:'#f8d838',ST:'#f84848',LB:'#2244cc',RB:'#2244cc',CB:'#2244cc',CBL:'#2244cc',CBR:'#2244cc',CBC:'#2244cc',DM:'#2244cc',CM:'#2244cc',LCM:'#2244cc',RCM:'#2244cc',LM:'#2244cc',RM:'#2244cc',LW:'#c818c8',RW:'#c818c8',AM:'#c818c8',LWB:'#2244cc',RWB:'#2244cc'};
+
+function drawSprite(cx,cy,lb,kick){
+  const f=fc,bob=(Math.floor(f/8)%2)===0?0:1;
+  cx=Math.round(cx);cy=Math.round(cy);
+  const sh=SHIRT[lb]||'#2244cc',isGK=lb==='GK';
+  ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(cx-5,cy+12,10,3);
+  ctx.fillStyle=isGK?'#f8a800':'#f0f0f0';ctx.fillRect(cx-4,cy+4+bob,3,5);ctx.fillRect(cx+1,cy+4+bob,3,5);
+  ctx.fillStyle='#201008';ctx.fillRect(cx-3,cy+7+bob,3,3);ctx.fillRect(cx,cy+7+bob,3,3);
+  ctx.fillStyle=isGK?'#c8a800':'#101090';ctx.fillRect(cx-4,cy+1+bob,8,4);
+  ctx.fillStyle=sh;ctx.fillRect(cx-5,cy-4+bob,10,6);
+  ctx.fillStyle=isGK?'#c8a800':sh==='#c818c8'?'#900090':'#101090';ctx.fillRect(cx-1,cy-4+bob,2,6);
+  ctx.fillStyle='#f8c890';ctx.fillRect(cx-3,cy-9+bob,6,5);
+  ctx.fillStyle='#000';ctx.fillRect(cx-2,cy-8+bob,1,1);ctx.fillRect(cx+1,cy-8+bob,1,1);ctx.fillRect(cx-1,cy-6+bob,2,1);
+  ctx.fillStyle=isGK?'#c8a800':lb==='ST'?'#f84848':'#101090';ctx.fillRect(cx-3,cy-12+bob,6,4);
+  if(kick){
+    const kf=Math.floor(f/3)%4;ctx.fillStyle='#201008';
+    if(kf<2){ctx.fillRect(cx+3,cy+5+bob,6,3);if(kf===1){ctx.fillStyle='#111';ctx.fillRect(cx+9,cy+5+bob,3,3);}}
+    else{ctx.fillRect(cx-9,cy+5+bob,6,3);if(kf===3){ctx.fillStyle='#111';ctx.fillRect(cx-12,cy+5+bob,3,3);}}
+  } else {
+    ctx.fillStyle='#201008';const lp=Math.floor(f/7)%4;
+    if(lp===0){ctx.fillRect(cx-4,cy+8,3,4);ctx.fillRect(cx+1,cy+8,3,4);}
+    else if(lp===1){ctx.fillRect(cx-6,cy+7,3,4);ctx.fillRect(cx+3,cy+9,3,4);}
+    else if(lp===2){ctx.fillRect(cx-4,cy+8,3,4);ctx.fillRect(cx+1,cy+8,3,4);}
+    else{ctx.fillRect(cx-3,cy+9,3,4);ctx.fillRect(cx+5,cy+7,3,4);}
+  }
+}
+
+function drawLabel(cx,cy,lb){
+  cx=Math.round(cx);cy=Math.round(cy);
+  ctx.fillStyle='rgba(0,0,0,0.85)';ctx.fillRect(cx-9,cy+14,18,8);
+  ctx.fillStyle='#f8f8f8';ctx.font='bold 5px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(lb,cx,cy+18);
+}
+
+// viz
+const vizEl=document.getElementById('viz');
+const vbs=[];
+for(let i=0;i<22;i++){const b=document.createElement('div');b.className='vb';b.style.height='2px';vizEl.appendChild(b);vbs.push(b);}
+let vp=0;
+const sp=[0.9,0.35,0.75,0.4,1.0,0.5,0.8,0.3,0.88,0.42,0.95,0.38,0.78,0.52,0.87,0.32,0.62,0.47,0.72,0.57,0.83,0.45];
+let scPlay=false;
+function animViz(){
+  vp+=0.15;
+  vbs.forEach((b,i)=>{
+    const w=scPlay?Math.abs(Math.sin(vp+i*0.42))*sp[i]*(0.8+Math.random()*0.4):0.05;
+    const h=Math.max(2,Math.round(w*24));
+    b.style.height=h+'px';b.style.background=h>18?'#f84848':h>11?'#f8d838':'#e838a8';
+  });
+}
+
+function drawBB(){
+  const ac=document.getElementById('bb-art'),ax=ac.getContext('2d');
+  ax.imageSmoothingEnabled=false;const t=Date.now()/550;
+  ax.fillStyle='#0a0018';ax.fillRect(0,0,52,52);
+  ax.fillStyle='#f84848';ax.fillRect(6,14,40,24);
+  ax.fillStyle='#f8d838';ax.fillRect(9,18,10,16);ax.fillRect(33,18,10,16);
+  ax.fillStyle='#c818a8';ax.fillRect(21,17,10,18);
+  ax.fillStyle='#0a0018';
+  ax.beginPath();ax.arc(14,26,4,0,Math.PI*2);ax.fill();
+  ax.beginPath();ax.arc(38,26,4,0,Math.PI*2);ax.fill();
+  ax.fillStyle='#3a3a3a';
+  ax.beginPath();ax.arc(14,26,2,0,Math.PI*2);ax.fill();
+  ax.beginPath();ax.arc(38,26,2,0,Math.PI*2);ax.fill();
+  if(scPlay){const nx=Math.round(14+Math.sin(t)*7),ny=Math.round(5+Math.cos(t*1.4)*3);ax.fillStyle='#3cbcfc';ax.fillRect(nx,ny,3,3);ax.fillRect(nx+2,ny-5,1,6);ax.fillRect(nx+10,ny+3,3,3);ax.fillRect(nx+12,ny-2,1,6);}
+  ax.fillStyle='#f8d838';ax.font='bold 5px monospace';ax.textAlign='center';ax.fillText(scPlay?'NOW PLAYING':'PAUSED',26,48);
+}
+
+function gameLoop(){
+  ctx.clearRect(0,0,PW,PH);drawPitch();
+  if(anim&&aT<1){aT=Math.min(1,aT+0.04);if(aT>=1){anim=false;curP=tgtP.map(p=>[...p]);}}
+  const t=ease(aT);
+  curP.forEach((sp2,i)=>{
+    const tp=tgtP[i]||sp2;
+    const cx=anim?lerp(sp2[0],tp[0],t):sp2[0];
+    const cy=anim?lerp(sp2[1],tp[1],t):sp2[1];
+    const lb=tp[2]||sp2[2]||'?';
+    drawSprite(cx,cy,lb,kt>0&&ks.includes(i));
+    drawLabel(cx,cy,dispLabel(lb));
+  });
+  if(kt>0)kt--;fc++;
+  animViz();drawBB();
+  requestAnimationFrame(gameLoop);
+}
+
+// SoundCloud — iframe already in DOM, load API after
+const TRACKS=[
+  {id:'1596178095',title:'MAGALENHA',artist:'SERGIO MENDES'},
+  {id:'12744131',title:'MAS QUE NADA',artist:'SERGIO MENDES'},
+  {id:'10385046',title:'SAMBA DE JANEIRO',artist:'BELLINI'},
+  {id:'23556944',title:'BATUCADA BRASILEIRA',artist:'VARIOUS'}
+];
+let scW=null,scRdy=false,scInited=false,curTrk=0;
+
+function initSC(){
+  if(scInited)return;scInited=true;
+  const s=document.createElement('script');
+  s.src='https://w.soundcloud.com/player/api.js';
+  s.onload=()=>{
+    scW=SC.Widget(document.getElementById('sc-iframe'));
+    scW.bind(SC.Widget.Events.READY,()=>{scRdy=true;});
+    scW.bind(SC.Widget.Events.PLAY,()=>{scPlay=true;document.getElementById('bb-play').textContent='▐▐';document.getElementById('bb-play').classList.add('active');});
+    scW.bind(SC.Widget.Events.PAUSE,()=>{scPlay=false;document.getElementById('bb-play').textContent='▶';document.getElementById('bb-play').classList.remove('active');});
+    scW.bind(SC.Widget.Events.FINISH,()=>{switchTrack(curTrk+1,true);});
+  };
+  document.head.appendChild(s);
+}
+
+function switchTrack(idx,autoplay){
+  curTrk=((idx%TRACKS.length)+TRACKS.length)%TRACKS.length;
+  const tr=TRACKS[curTrk];
+  document.getElementById('bb-t').textContent=tr.title;
+  document.getElementById('bb-a').textContent=tr.artist;
+  document.getElementById('bb-s').innerHTML='<span class="blink">♪</span> '+tr.title;
+  if(scRdy)scW.load('https://api.soundcloud.com/tracks/'+tr.id,{auto_play:!!autoplay});
+}
+
+document.getElementById('bb-play').addEventListener('click',()=>{
+  initSC();
+  if(!scRdy){setTimeout(()=>{if(scRdy)scW.play();},1500);return;}
+  scPlay?scW.pause():scW.play();
+});
+document.getElementById('bb-prev').addEventListener('click',()=>{initSC();switchTrack(curTrk-1,scPlay);});
+document.getElementById('bb-next').addEventListener('click',()=>{initSC();switchTrack(curTrk+1,scPlay);});
+
+// Controls
+const TACTICS=[
+  {name:'HIGH PRESS',sub:'aggressive · high line · win the ball back',press:8,def:7,width:5,tempo:7,mental:8},
+  {name:'TIKI-TAKA',sub:'short passes · possession · triangles',press:5,def:6,width:4,tempo:3,mental:5},
+  {name:'GEGENPRESS',sub:'press high · win it back fast · chaos',press:10,def:8,width:6,tempo:9,mental:8},
+  {name:'LOW BLOCK',sub:'compact · sit deep · hit on counter',press:2,def:2,width:3,tempo:4,mental:3},
+  {name:'COUNTER',sub:'fast transition · direct · clinical',press:3,def:4,width:7,tempo:8,mental:6},
+  {name:'CATENACCIO',sub:'defend · lock it down · steal one',press:1,def:1,width:2,tempo:2,mental:2}
+];
+
+function syncSliders(){
+  ['press','def','width','tempo','mental'].forEach(k=>{document.getElementById('sl-'+k).value=S[k];});
+}
+
+document.getElementById('frow').querySelectorAll('.fbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    S.f=b.dataset.f;document.getElementById('hud-f').textContent=b.textContent;
+    refresh(true);
+  });
+});
+
+document.getElementById('trow').querySelectorAll('.pbtn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.pbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    const tc=TACTICS[parseInt(b.dataset.t)];S.ti=parseInt(b.dataset.t);S.name=null;
+    S.press=tc.press;S.def=tc.def;S.width=tc.width;S.tempo=tc.tempo;S.mental=tc.mental;
+    document.getElementById('hero').textContent=tc.name;
+    document.getElementById('sub').textContent=tc.sub;
+    syncSliders();refresh(true);
+  });
+});
+
+document.getElementById('ph-att').addEventListener('click',()=>{
+  S.phase='att';document.getElementById('ph-att').classList.add('active');document.getElementById('ph-def').classList.remove('active');
+  document.getElementById('hud-p').textContent='ATK ▶';refresh(true);
+});
+document.getElementById('ph-def').addEventListener('click',()=>{
+  S.phase='def';document.getElementById('ph-def').classList.add('active');document.getElementById('ph-att').classList.remove('active');
+  document.getElementById('hud-p').textContent='◀ DEF';refresh(true);
+});
+
+['press','def','width','tempo','mental'].forEach(k=>{
+  document.getElementById('sl-'+k).addEventListener('input',function(){S[k]=parseInt(this.value);refresh(false);});
+});
+
+document.getElementById('nsbtn').addEventListener('click',()=>{
+  const v=document.getElementById('nmin').value.trim().toUpperCase();
+  if(!v)return;S.name=v;
+  document.getElementById('hero').textContent=v;document.getElementById('sub').textContent='custom tactic';
+  document.getElementById('nmin').value='';showToast('TACTIC NAMED!\n'+v);
+});
+document.getElementById('nmin').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('nsbtn').click();});
+
+// Share — no history API, just build the string
+function buildURL(){
+  const p=new URLSearchParams();
+  p.set('f',S.f);p.set('t',S.ti);p.set('phase',S.phase);
+  p.set('press',S.press);p.set('def',S.def);p.set('width',S.width);p.set('tempo',S.tempo);p.set('mental',S.mental);
+  if(S.name)p.set('n',S.name);
+  return '?'+p.toString();
+}
+
+document.getElementById('share-btn').addEventListener('click',()=>{
+  const url=buildURL();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>showToast('PARAMS COPIED!\nPASTE AFTER YOUR\nHOSTED URL')).catch(()=>showToast(url));
+  } else {showToast('YOUR PARAMS:\n'+url);}
+});
+document.getElementById('ss-btn').addEventListener('click',()=>{showToast('MOBILE:\nPOWER + VOL DOWN\nDESKTOP:\nCMD+SHIFT+4');});
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.style.display='none';},2800);
+}
+
+// INIT
+curP=computePos();tgtP=curP.map(p=>[...p]);
+gameLoop();
+</script>
+</body>
+</html>
